@@ -71,4 +71,25 @@ subprocess.run([sys.executable, str(REPO / "scripts/crowd_compose.py"), str(PLAN
                 "/kaggle/working/crowd_scene.mp4"], check=True)
 for f in PLAN.rglob("*.mp4"):                       # keep the layers next to the result for inspection
     pass
+
+# Baseline for comparison: the same kind of crowd in ONE generation, but with a short prompt (few foreground people).
+STYLE = "2D anime film style, hand-drawn cel animation, clean ink outlines, flat colors, smooth motion"
+BASELINE = [
+    ("simple_crowd_a", "Wide high-angle shot, static camera. Six people in different clothes run toward the camera "
+                       "down a city street in the foreground, a blurred crowd far behind them. " + STYLE, 720, 480, 11),
+    ("simple_crowd_b", "Medium shot, static camera. Five people cheer and raise their fists in front of a ruined "
+                       "building, soft background crowd. " + STYLE, 720, 480, 12),
+]
+for name, prompt, w, h, seed in BASELINE:
+    try:
+        with torch.no_grad():
+            pe, ne = pipe.encode_prompt(prompt, NEGATIVE, do_classifier_free_guidance=True, device="cuda")
+        frames = pipe(prompt_embeds=pe.to(torch.float16), negative_prompt_embeds=ne.to(torch.float16), height=h,
+                      width=w, num_frames=49, num_inference_steps=30, guidance_scale=5.0,
+                      generator=torch.Generator("cuda").manual_seed(seed), output_type="np").frames[0]
+        export_to_video(frames, f"/kaggle/working/{name}.mp4", fps=24)
+        print(f"[{name}] done", flush=True)
+    except Exception as e:
+        print(f"[{name}] FAILED: {type(e).__name__}: {str(e)[:300]}", flush=True)
+        torch.cuda.empty_cache()
 print("ALL_DONE", flush=True)
