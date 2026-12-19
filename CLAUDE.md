@@ -121,3 +121,14 @@ English paragraphs.
    machine/session that can reach that platform's API.
 3. Training clips have not yet been collected/uploaded — that's the
    long pole before any training run can start.
+
+### Update Dec 2026 (read after the sections above)
+- **Run 2 top-up done:** LoRA ~560 total steps in dataset `voidvideo-lora-checkpoint-wan24-big` (previous version ~380 steps is in the dataset's version history).
+  Visual check (showcase + VFX): monsters, animals, VFX swirls/explosions, expressions clearly better. Still weak: two-person conversation (near-static), build-up before a beam, stray gibberish text from burned-in subtitles.
+- **Crowds:** single shot with a SHORT prompt (5-6 people in front + "blurred crowd behind") is clean; 20+ people in one prompt fails (faces/legs merge). Layered pipeline
+  (`crowd_plan.py` + `crowd_compose.py`) works technically (Wan makes clean green-screen layers) and now has a cinematic pass (`"scene"` block: relight/rim light, cast shadows,
+  haze, lamp flicker, embers/smoke, wind sway, push-in with depth parallax, DOF). Needs a GPU re-run of the layers with the new prompts to judge the final look.
+- **Characters policy:** only ORIGINAL characters (cards in `configs/characters.json`: ren, sora, hana, kuro, mio). Do not make look-alikes/named copyrighted characters (anime/manga IP);
+  the old look-alike cards and prompts were replaced. Older notes above that mention a fan animation refer to training data from before this policy.
+- **Kaggle queue:** GPU kernels often sit QUEUED 10-40 h after (re)push; never re-push while queued. `kaggle kernels status` can 429 (wait, retry one kernel at a time).
+  Push helper for test kernels: `scripts/push_test_generate_to_kaggle.py --entrypoint <file> --slug <name-without-username>` with `KAGGLE_CHECKPOINT_DATASET_SLUG` set.

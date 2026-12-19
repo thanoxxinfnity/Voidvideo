@@ -3,7 +3,7 @@
 Plan a crowd scene as layers (see crowd_compose.py): one background plate, one clip per hero (from character cards), and a
 small pool of "extra" clips that are re-used with flips / time offsets / tints to fill rows behind the heroes.
 
-    python scripts/crowd_plan.py --scene "ruined city street at dusk, orange sky" --heroes kaito,ryu,mina \
+    python scripts/crowd_plan.py --scene "ruined city street at dusk, orange sky" --heroes ren,sora,hana \
         --extras 14 --pool 4 --action "cheering with fists raised" --out plan/
 
 Writes plan/jobs.json (what to generate: name, prompt, width, height, seed) and plan/layout.json (where to put it, with
@@ -18,7 +18,9 @@ from pathlib import Path
 CARDS = Path(__file__).resolve().parent.parent / "configs" / "characters.json"
 GREEN = ("isolated on a solid flat pure green screen background (#00ff00), full body visible from head to feet, "
          "no ground, no shadow, no scenery, static camera")
-STYLE = "Traditional 2D hand-drawn anime."
+STYLE = ("Film-quality 2D hand-drawn anime, realistic anime proportions (not chibi), thin clean ink outlines, cel shading with soft "
+         "two-tone shadows, warm orange sunset light from the right edge, same art style as the street background.")
+MOTION = ("Hair and clothes blow in the wind, slow breathing, small idle weight shifts, the head and eyes move naturally. ")
 HAIR = ["short black hair", "long brown hair", "spiky blond hair", "short red hair", "blue ponytail", "grey bob cut",
         "curly dark hair", "green short hair", "long silver hair", "messy brown hair"]
 CLOTHES = ["a grey hoodie and jeans", "a school uniform", "a red jacket", "a white shirt and black trousers",
@@ -52,14 +54,15 @@ def main():
         c = cards[name]
         act = h_actions[i] if i < len(h_actions) and h_actions[i] else a.action
         jobs.append({"name": name, "width": 480, "height": 720, "seed": a.seed + i,
-                     "prompt": f"{c['look'].capitalize()}. The character is {act}. {GREEN.capitalize()}. {STYLE}", "out": f"layers/{name}.mp4"})
+                     "prompt": f"{c['look'].capitalize()}. The character is {act}. {MOTION}{GREEN.capitalize()}. {STYLE}", "out": f"layers/{name}.mp4"})
         layers.append({"video": f"layers/{name}.mp4", "x": round((i + 1) / (n + 1), 3), "y": 0.97, "height": 0.62,
-                       "flip": False, "offset": 0, "tint": [1, 1, 1], "shadow": True})
+                       "flip": False, "offset": 0, "tint": [1, 1, 1], "shadow": True,
+                       "lean": 0.05 if i == n - 1 else 0.02, "sway": 1.0})
     pool = []
     for k in range(a.pool):
         look = f"a person with {rnd.choice(HAIR)}, wearing {rnd.choice(CLOTHES)}"
         jobs.append({"name": f"extra{k}", "width": 480, "height": 720, "seed": a.seed + 100 + k,
-                     "prompt": f"{look.capitalize()}. The person is {a.action}. {GREEN.capitalize()}. {STYLE}", "out": f"layers/extra{k}.mp4"})
+                     "prompt": f"{look.capitalize()}. The person is {a.action}. {MOTION}{GREEN.capitalize()}. {STYLE}", "out": f"layers/extra{k}.mp4"})
         pool.append(f"layers/extra{k}.mp4")
     rows = [(0.80, 0.30, 0.82), (0.74, 0.24, 0.72), (0.68, 0.19, 0.64)]          # (feet y, height, brightness) far = dimmer
     for e in range(a.extras):
@@ -74,7 +77,12 @@ def main():
                        "tint": [round(b * rnd.uniform(0.92, 1.05), 2) for _ in range(3)], "shadow": True})
     layers = [L for L in layers if L["video"]]
     json.dump(jobs, open(out / "jobs.json", "w"), indent=1)
-    json.dump({"size": [720, 480], "fps": 24, "frames": 49, "background": "bg.mp4", "layers": layers},
+    scene = {"light": {"from": "right", "color": [1.0, 0.62, 0.32], "rim": 0.6}, "grade": 0.45,
+             "haze": {"color": [0.95, 0.62, 0.45], "amount": 0.22},
+             "lamp": {"x": 0.2, "y": 0.22, "radius": 0.3, "color": [1.0, 0.78, 0.42], "strength": 0.35, "flicker": 0.3},
+             "embers": 70, "smoke": 0.22, "wind": 1.0,
+             "camera": {"push": 0.14, "parallax": 1.0, "drift": 0.004, "dof": 1.6}}
+    json.dump({"size": [720, 480], "fps": 24, "frames": 49, "background": "bg.mp4", "scene": scene, "layers": layers},
               open(out / "layout.json", "w"), indent=1)
     print(f"{len(jobs)} clips to generate ({len(heroes)} heroes + {len(pool)} extra looks + background), "
           f"{len(layers)} people in the frame -> {out}/jobs.json, {out}/layout.json")

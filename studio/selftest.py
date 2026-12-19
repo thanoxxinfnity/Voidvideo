@@ -66,14 +66,14 @@ def main():
     assert np.asarray(v[0]).max() == 255 and np.asarray(m[0]).min() == 255, "edge control video"
     with tempfile.TemporaryDirectory() as td:
         b = memory.Bank(td)
-        b.add_from_clip("kaito", f)
-        assert b.names() == ["kaito"] and len(b.refs(["kaito"])) == 1, "memory bank"
+        b.add_from_clip("ren", f)
+        assert b.names() == ["ren"] and len(b.refs(["ren"])) == 1, "memory bank"
         ev = foley.plan("a sword fight in the rain, punch", [20], 49)
         wav = foley.render(ev, 2.2, Path(td) / "s.wav")
         assert wav.stat().st_size > 50000 and {"impact", "whoosh", "rain", "clang"} <= {e[1] for e in ev}, ev
     relit = post.relight(f, "left")
     assert relit[0][120, 5].sum() != relit[0][120, 350].sum(), "relight is directional"
-    text, added = prompt_enhancer.enhance("@kaito ladai karta hai @ryu se raat me, #black_flash")
+    text, added = prompt_enhancer.enhance("@ren ladai karta hai @kuro se raat me, #black_flash")
     assert "On the left" in text and "Effects:" in text and "night" in text.lower() and text.endswith("."), text
     print("enhanced:", text[:260], "...", added)
     print("STUDIO SELFTEST OK")

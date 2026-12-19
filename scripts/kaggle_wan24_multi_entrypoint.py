@@ -22,14 +22,14 @@ OUT = Path("/kaggle/working")
 STYLE = "2D anime film style, hand-drawn cel animation, clean ink outlines, flat colors, smooth motion"
 PROMPTS = [  # (tag, prompt, width, height): multi-character baseline with explicit positions per person
     ("two_talk", "Medium shot, static camera. Two students stand facing each other on a school rooftop: on the left a "
-                 "tall boy with short white hair and a black blindfold, on the right a shorter boy with spiky pink "
-                 "hair in a dark uniform. The pink-haired boy talks and gestures with his hand while the white-haired "
+                 "tall boy with short silver hair and round glasses, on the right a shorter boy with messy brown "
+                 "hair and a red headband. The brown-haired boy talks and gestures with his hand while the silver-haired "
                  "boy listens with his arms crossed. Traditional 2D hand-drawn anime.", 720, 480),
     ("three_group", "Wide shot, static camera. Three teenagers in dark school uniforms walk side by side toward the "
-                    "camera down a city street: a pink-haired boy in the middle, a black-haired boy with spiky hair on "
+                    "camera down a city street: an orange-haired boy in the middle, a black-haired boy with spiky hair on "
                     "the left, and a girl with short brown hair on the right. Traditional 2D hand-drawn anime.", 720, 480),
-    ("two_fight", "Medium wide shot. Two fighters clash in a ruined street: a man with spiky pink hair on the left "
-                  "punches, and a tall man with white hair on the right blocks with his forearm, dust flying. "
+    ("two_fight", "Medium wide shot. Two fighters clash in a ruined street: a man with a shaved head and a scar on the left "
+                  "punches, and a tall man with long silver hair on the right blocks with his forearm, dust flying. "
                   "Traditional 2D hand-drawn anime, smear frames.", 720, 480),
 ]
 NEGATIVE = ("Bright tones, overexposed, static, blurred details, worst quality, low quality, JPEG artifacts, "

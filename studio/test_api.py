@@ -38,7 +38,7 @@ def main():
         assert c.post("/generate", json={"prompt": "x"}).status_code == 401, "needs a key"
         assert c.post("/generate", json={"prompt": "x"}, headers={"X-API-Key": "wrong"}).status_code == 401
         # full job: enhance + impact + camera + grade + foley
-        r = c.post("/generate", headers=K, json={"prompt": "@kaito ladai karta hai raat me", "steps": 5,
+        r = c.post("/generate", headers=K, json={"prompt": "@ren ladai karta hai raat me", "steps": 5,
                    "finish": {"impact": [20], "camera": "dolly_in", "grade": "neon_night", "bloom": 0.3, "foley": True,
                               "relight": {"direction": "left"}}}).json()
         s = wait(c, r["id"], K)
@@ -84,7 +84,7 @@ def main():
         # memory bank
         buf = io.BytesIO()
         Image.new("RGB", (64, 64), (200, 30, 30)).save(buf, "PNG")
-        assert c.post("/bank/kaito", headers=K, files={"file": ("k.png", buf.getvalue(), "image/png")}).json()["names"] == ["kaito"]
+        assert c.post("/bank/kaito", headers=K, files={"file": ("k.png", buf.getvalue(), "image/png")}).json()["names"] == ["ren"]
         print("STUDIO API TEST OK  (queue codes:", sorted(set(codes)), ")")
 
 

@@ -5,10 +5,10 @@ Expand @character mentions into full visual descriptions (the "character card" j
 Big closed models know named characters because their training data links names to looks, and many products also
 rewrite the prompt before it reaches the model. Our Wan LoRA only knows words, so we do the rewriting ourselves:
 
-    python scripts/expand_prompt.py "@kaito faces @ryu in a ruined street, kaito raises two fingers, ryu lunges"
+    python scripts/expand_prompt.py "@ren faces @kuro in a ruined street, ren raises two fingers, kuro lunges"
 
--> "Medium shot, static camera. On the left, a tall young man with spiky white hair ... On the right, a muscular man
-    with pink-red spiky hair ... Left: kaito raises two fingers. Right: ryu lunges. Traditional 2D hand-drawn anime."
+-> "Medium shot, static camera. On the left, a young man with messy brown hair and a red headband ... On the right, a broad-shouldered
+    man with a shaved head and a scar ... Left: ren raises two fingers. Right: kuro lunges. Traditional 2D hand-drawn anime."
 Names are matched case-insensitively; the first mentioned card goes left, the second right (third = center background).
 Cards live in configs/characters.json (add your own, or pass --cards).
 """
