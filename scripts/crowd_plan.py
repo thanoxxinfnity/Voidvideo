@@ -16,10 +16,15 @@ import random
 from pathlib import Path
 
 CARDS = Path(__file__).resolve().parent.parent / "configs" / "characters.json"
-GREEN = ("isolated on a solid flat pure green screen background (#00ff00), full body visible from head to feet, "
-         "no ground, no shadow, no scenery, static camera")
+GREEN = ("perfectly flat uniform pure green screen background (#00ff00) with no gradient, no glow and no lighting on the background, "
+         "wide full-body shot from head to toe with the whole figure small in the frame and empty green space all around it, "
+         "camera far away, no ground, no shadow, no scenery, static camera")
+STYLE_BG = ("Film-quality 2D hand-drawn anime, thin clean ink outlines, cel shading with soft two-tone shadows, "
+            "warm orange sunset light, muted dusk colours.")
+# People are lit later by crowd_compose.py (rim light, grade, shadows). Never put light colours in a green-screen prompt:
+# a warm glow on the green background does not key out and shows up as a coloured bar.
 STYLE = ("Film-quality 2D hand-drawn anime, realistic anime proportions (not chibi), thin clean ink outlines, cel shading with soft "
-         "two-tone shadows, warm orange sunset light from the right edge, same art style as the street background.")
+         "two-tone shadows, neutral even lighting, same art style as a film background painting.")
 MOTION = ("Hair and clothes blow in the wind, slow breathing, small idle weight shifts, the head and eyes move naturally. ")
 HAIR = ["short black hair", "long brown hair", "spiky blond hair", "short red hair", "blue ponytail", "grey bob cut",
         "curly dark hair", "green short hair", "long silver hair", "messy brown hair"]
@@ -47,7 +52,7 @@ def main():
     (out / "layers").mkdir(parents=True, exist_ok=True)
 
     jobs = [{"name": "bg", "width": 720, "height": 480, "seed": a.seed,
-             "prompt": f"Wide static shot of {a.scene}, empty, no people, no characters, no figures. {STYLE}", "out": "bg.mp4"}]
+             "prompt": f"Wide static shot of {a.scene}, empty, no people, no characters, no figures. {STYLE_BG}", "out": "bg.mp4"}]
     layers = []
     n = len(heroes)
     for i, name in enumerate(heroes):

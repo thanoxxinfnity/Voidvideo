@@ -33,7 +33,7 @@ import subprocess
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 def read_frames(path, w=None, h=None, n=None):
@@ -60,7 +60,21 @@ def key_alpha(frames, key="green"):
     alpha = np.clip(1.0 - (score - 0.30 * k) / (0.35 * k), 0.0, 1.0)
     rgb = f.copy()
     rgb[..., ch] = np.minimum(rgb[..., ch], f[..., other].max(-1))  # despill
-    return alpha, rgb
+    if key == "green":
+        # yellow-green halo: warm light baked into a clip makes the edge between a lit person and the green screen
+        # yellow, which the green test keeps. Drop yellow-green pixels that sit right next to removed background.
+        r_, g_, b_ = f[..., 0], f[..., 1], f[..., 2]
+        yellowish = (g_ > 0.45) & (b_ < 0.55 * g_) & (r_ > 0.6 * g_) & (g_ >= 0.85 * r_)
+        bgmask = (alpha < 0.2).astype(np.uint8) * 255
+        near = np.stack([np.asarray(Image.fromarray(m).filter(ImageFilter.MaxFilter(9))) for m in bgmask]) > 0
+        alpha = np.where(yellowish & near, 0.0, alpha)
+    # soft fade at the frame border: a person who is cut off by the clip edge fades out instead of ending in a hard line
+    t_, h_, w_ = alpha.shape
+    e = min(12, h_ // 20)
+    ramp_y = np.clip(np.minimum(np.arange(h_), np.arange(h_)[::-1]) / max(e, 1), 0, 1)
+    ramp_x = np.clip(np.minimum(np.arange(w_), np.arange(w_)[::-1]) / max(e, 1), 0, 1)
+    alpha = alpha * ramp_y[None, :, None] * ramp_x[None, None, :]
+    return alpha.astype(np.float32), rgb
 
 
 def make_sprite(path, key, height_px, flip, frames_n):

@@ -14,7 +14,7 @@ SCENE = "a ruined city street at dusk with an orange sky and drifting smoke"
 HEROES = "ren,sora,hana"
 EXTRAS, POOL = 14, 4
 ACTION = "cheering with fists raised"
-HERO_ACTIONS = "grinning and leaning slightly forward with a fist raised;standing calm with his coat blowing in the wind;smirking with a hand on her hip"
+HERO_ACTIONS = "standing and grinning, bouncing a little on his toes, one fist loosely raised;standing calm and upright, his coat blowing in the wind;standing with her weight on one leg, a hand on her hip, smirking"
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers==0.35.2", "transformers==4.57.3",
                 "accelerate>=0.33", "ftfy", "sentencepiece", "imageio[ffmpeg]"], check=True)
@@ -35,7 +35,8 @@ from peft import LoraConfig, set_peft_model_state_dict  # noqa: E402
 MODEL_ID = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
 NEGATIVE = ("Bright tones, overexposed, static, blurred details, worst quality, low quality, JPEG artifacts, "
             "ugly, deformed, extra fingers, poorly drawn hands, poorly drawn faces, fused fingers, three legs, chibi, "
-            "oversized head, flat sticker, cutout, mismatched art style, 3D render")
+            "oversized head, flat sticker, cutout, mismatched art style, 3D render, close-up, cropped body, "
+            "gradient background, glowing background, orange background")
 vae = AutoencoderKLWan.from_pretrained(MODEL_ID, subfolder="vae", torch_dtype=torch.float32)
 pipe = WanPipeline.from_pretrained(MODEL_ID, vae=vae, torch_dtype=torch.float16)
 ckpt = sorted(Path("/kaggle/input").rglob("lora_weights.pt"))[0]
